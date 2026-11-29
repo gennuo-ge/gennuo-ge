@@ -1,0 +1,70 @@
+# Verified public RNA benchmark dataset URLs extracted from RNA下游任务与Benchmark.xlsx
+datasets:
+  beacon_mrl:
+    phase: "1A"
+    description: "BEACON 5'UTR Mean Ribosome Loading (76,319 / 7,600 / 7,600)"
+    files:
+      train.csv: "https://drive.usercontent.google.com/download?id=1zKYebBaMN6_NgvM6a3XBgbQxN3qEDAOt&export=download&confirm=t"
+      val.csv: "https://drive.usercontent.google.com/download?id=1mV8clAaNQ_09Lx_BBWQzfmHZGlN3xpGR&export=download&confirm=t"
+      test.csv: "https://drive.usercontent.google.com/download?id=1hxsNdhksimPZ4MDxXGMh4QskXnyE8fGn&export=download&confirm=t"
+
+  beacon_isoform:
+    phase: "1A"
+    description: "BEACON APA Proximal Isoform Ratio (145,463 / 33,170 / 49,755)"
+    files:
+      train.csv: "https://drive.usercontent.google.com/download?id=1iQi8AzEkQk-scxwAc-vQmWiRrnn4Vxkv&export=download&confirm=t"
+      val.csv: "https://drive.usercontent.google.com/download?id=1t42XgBp3inxi_9IAtNququjA5IgX48yB&export=download&confirm=t"
+      test.csv: "https://drive.usercontent.google.com/download?id=153p_-MLNtlH4T0-aWA6Qg-LCA4aVghFX&export=download&confirm=t"
+
+  beacon_crispr_on:
+    phase: "1A"
+    description: "BEACON CRISPR On-Target Activity (1,453 / 207 / 416) — fastest smoke-test dataset"
+    files:
+      train.csv: "https://drive.usercontent.google.com/download?id=1r5bie3ZKqxrEMX1jUw9IvZ_KGEvQ1eDF&export=download&confirm=t"
+      val.csv: "https://drive.usercontent.google.com/download?id=1bGsIQphH7_4_xT1CmMZ8OnBjp1oECPFR&export=download&confirm=t"
+      test.csv: "https://drive.usercontent.google.com/download?id=1cvXpAiY0D1aD9yqsmbZKQo8hlv41LyJv&export=download&confirm=t"
+
+  beacon_modification:
+    phase: "1A"
+    description: "BEACON / MultiRM 12-class RNA Modification (used by both T05 m6A and T06 12-class)"
+    files:
+      train.csv: "https://drive.usercontent.google.com/download?id=1Lzw33CdwzgBmkVuuRNCak8HpSnTeVw-P&export=download&confirm=t"
+      val.csv: "https://drive.usercontent.google.com/download?id=1vBWES5oBzzGfqQyoLztDGjKOAmdNfli8&export=download&confirm=t"
+      test.csv: "https://drive.usercontent.google.com/download?id=1CRGsN7vQNwQta_B5E6NPriMh8YOfnwUK&export=download&confirm=t"
+
+  rnaloc_mirna:
+    phase: "1A"
+    description: "RNALoc-LM miRNA Subcellular Localization (1,011 train / 113 independent test)"
+    files:
+      miTrain.pkl: "https://raw.githubusercontent.com/CSUBioGroup/RNALoc-LM/ea71476b2c05278664a4fb729184293425c27171/data/miTrain.pkl"
+      miTest.pkl: "https://raw.githubusercontent.com/CSUBioGroup/RNALoc-LM/ea71476b2c05278664a4fb729184293425c27171/data/miTest.pkl"
+
+  mrnabench_te:
+    phase: "1B"
+    description: "mRNABench Human Translation Efficiency (10,281 rows; requires homology_split.py)"
+    files:
+      te_human.parquet: "https://huggingface.co/datasets/morrislab/translation-efficiency-human/resolve/55a142a823b140393506b8d50e33b4cc02f2b23c/te_human.parquet"
+
+  mrnabench_mrl:
+    phase: "1B"
+    description: "mRNABench Full-length mRNA MRL Sugimoto (requires homology_split.py)"
+    files:
+      mrl-sugimoto.parquet: "https://huggingface.co/datasets/morrislab/mrl-sugimoto/resolve/4d7404895e8ca1143d769e7f445972bf7ef4b51d/mrl-sugimoto.parquet"
+
+  persist_halflife:
+    phase: "1B"
+    description: "PERSIST-seq Engineered mRNA In-Cell Half-Life (203 rows; requires homology_split.py)"
+    files:
+      mrl-hl-lbkwk.parquet: "https://huggingface.co/datasets/morrislab/mrl-hl-lbkwk/resolve/144d6d835fc59a6953a9c8f31b1ffc16a47dd04d/mrl-hl-lbkwk.parquet"
+
+  allocator_msl:
+    phase: "1B"
+    description: "Allocator 6-Compartment mRNA Subcellular Localization Archive"
+    files:
+      Allocator-main.zip: "https://zenodo.org/api/records/13235798/files/Allocator-main.zip/content"
+
+  graphprot_rbp24:
+    phase: "1B"
+    description: "GraphProt RBP-24 CLIP Positive/Negative FASTA Archive"
+    files:
+      GraphProt_CLIP_sequences.tar.bz2: "https://www.bioinf.uni-freiburg.de/~biwebsyn/software/graphprot/GraphProt_CLIP_sequences.tar.bz2"

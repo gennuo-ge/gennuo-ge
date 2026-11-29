@@ -1,0 +1,15 @@
+# Large data, model weights, and run outputs
+data/
+weights/
+outputs/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.parquet
+*.tar.bz2
+*.zip
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/

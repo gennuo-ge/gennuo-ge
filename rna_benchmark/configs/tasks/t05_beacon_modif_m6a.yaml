@@ -1,0 +1,15 @@
+task_id: T05_beacon_modif_m6a
+task_name: "Single Modification Site m6A (BEACON Center-A)"
+task_type: bin_cls
+primary_metric: auroc
+
+train_csv_path: "${DATA_ROOT}/beacon_modification/train.csv"
+val_csv_path:   "${DATA_ROOT}/beacon_modification/val.csv"
+infer_csv_path: "${DATA_ROOT}/beacon_modification/test.csv"
+
+seq_column_name: sequence
+label_column_name_list: [label]
+space_separated_labels: true
+# Filter 101-nt windows with center nucleotide 'A' and select index 7 ('hm6A')
+filter_center_base: "A"
+select_label_idx: 7

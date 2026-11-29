@@ -1,0 +1,9 @@
+model_id: rna_fm
+model_family: general_rna_fm
+encoder_type: rna_fm
+is_pretrained: true
+base_model_path: multimolecule/rnafm
+alphabet: RNA
+features_mode: mean_pooling
+max_seq_len: 1022
+amp_dtype: bf16

@@ -1,0 +1,13 @@
+task_id: T08_allocator_msl
+task_name: "mRNA 6-Compartment Subcellular Localization (Allocator / RNA-Scope)"
+task_type: multi_label
+primary_metric: macro_f1
+trunc_strategy: head_tail
+
+train_csv_path: "${DATA_ROOT}/allocator_msl/train.csv"
+val_csv_path:   "${DATA_ROOT}/allocator_msl/val.csv"
+infer_csv_path: "${DATA_ROOT}/allocator_msl/test.csv"
+
+seq_column_name: sequence
+label_column_name_list: [Nucleus, Exosome, Cytosol, Ribosome, Membrane, ER]
+label_names: [Nucleus, Exosome, Cytosol, Ribosome, Membrane, ER]

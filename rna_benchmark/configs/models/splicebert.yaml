@@ -1,0 +1,9 @@
+model_id: splicebert
+model_family: splicing_specialist
+encoder_type: splicebert
+is_pretrained: true
+base_model_path: multimolecule/splicebert
+alphabet: DNA
+features_mode: mean_pooling
+max_seq_len: 1022
+amp_dtype: bf16

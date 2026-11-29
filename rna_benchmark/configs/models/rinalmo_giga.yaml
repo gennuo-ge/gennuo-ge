@@ -1,0 +1,12 @@
+model_id: rinalmo_giga
+model_family: general_rna_fm
+encoder_type: rinalmo
+is_pretrained: true
+base_model_path: multimolecule/rinalmo-giga
+alphabet: RNA
+features_mode: mean_pooling
+max_seq_len: 1022
+amp_dtype: bf16
+full_ft_overrides:
+  batch_size: 16
+  grad_acc_steps: 2

@@ -1,0 +1,13 @@
+task_id: T03_beacon_switches
+task_name: "Programmable RNA Switches ON/OFF/ON_OFF (BEACON)"
+task_type: reg
+primary_metric: r2
+do_norm: true
+
+train_csv_path: "${DATA_ROOT}/beacon_switches/train.csv"
+val_csv_path:   "${DATA_ROOT}/beacon_switches/val.csv"
+infer_csv_path: "${DATA_ROOT}/beacon_switches/test.csv"
+
+# 4 columns: [seq, ON, OFF, ON_OFF]
+seq_col_idx: 0
+label_col_indices: [1, 2, 3]

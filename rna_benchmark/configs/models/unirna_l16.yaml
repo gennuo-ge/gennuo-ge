@@ -1,0 +1,9 @@
+model_id: unirna_l16
+model_family: general_rna_fm
+encoder_type: unirna
+is_pretrained: true
+# Override via CLI `--base_model_path` or env `UR_UNIRNA_WEIGHTS`
+base_model_path: weights/unirna_L16
+features_mode: mean_pooling
+max_seq_len: 1024
+amp_dtype: bf16

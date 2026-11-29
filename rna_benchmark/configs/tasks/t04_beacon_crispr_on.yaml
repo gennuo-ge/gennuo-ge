@@ -1,0 +1,12 @@
+task_id: T04_beacon_crispr_on
+task_name: "CRISPR On-Target Knockout Activity (BEACON)"
+task_type: reg
+primary_metric: spearman
+do_norm: false
+
+train_csv_path: "${DATA_ROOT}/beacon_crispr_on/train.csv"
+val_csv_path:   "${DATA_ROOT}/beacon_crispr_on/val.csv"
+infer_csv_path: "${DATA_ROOT}/beacon_crispr_on/test.csv"
+
+seq_col_idx: 0
+label_col_indices: [1]

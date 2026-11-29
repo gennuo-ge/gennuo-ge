@@ -1,0 +1,11 @@
+model_id: codonbert
+model_family: mrna_cds_specialist
+encoder_type: codonbert
+is_pretrained: true
+base_model_path: multimolecule/codonbert
+alphabet: RNA
+kmer: 3
+kmer_stride: 3
+features_mode: mean_pooling
+max_seq_len: 3066
+amp_dtype: bf16

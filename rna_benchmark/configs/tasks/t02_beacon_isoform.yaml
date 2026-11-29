@@ -1,0 +1,13 @@
+task_id: T02_beacon_isoform
+task_name: "APA Proximal Isoform Ratio (BEACON)"
+task_type: reg
+primary_metric: r2
+do_norm: false
+
+train_csv_path: "${DATA_ROOT}/beacon_isoform/train.csv"
+val_csv_path:   "${DATA_ROOT}/beacon_isoform/val.csv"
+infer_csv_path: "${DATA_ROOT}/beacon_isoform/test.csv"
+
+# BEACON Isoform CSV has 4 columns: col 1 is sequence (186 nt), col 2 is proximal isoform ratio
+seq_col_idx: 1
+label_col_indices: [2]

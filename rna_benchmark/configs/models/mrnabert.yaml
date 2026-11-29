@@ -1,0 +1,9 @@
+model_id: mrnabert
+model_family: mrna_cds_specialist
+encoder_type: mrnabert
+is_pretrained: true
+base_model_path: multimolecule/mrnafm
+alphabet: RNA
+features_mode: mean_pooling
+max_seq_len: 1022
+amp_dtype: bf16

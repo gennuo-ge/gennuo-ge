@@ -1,0 +1,12 @@
+task_id: T07_rnaloc_mirna
+task_name: "miRNA Subcellular Localization (RNALoc-LM)"
+task_type: bin_cls
+primary_metric: macro_f1
+
+# Use homology_split.py on miTrain.pkl to create deterministic train.csv + val.csv while keeping miTest.pkl untouched
+train_csv_path: "${DATA_ROOT}/rnaloc_mirna_split/train.csv"
+val_csv_path:   "${DATA_ROOT}/rnaloc_mirna_split/val.csv"
+infer_csv_path: "${DATA_ROOT}/rnaloc_mirna/miTest.pkl"
+
+seq_column_name: sequence
+label_column_name_list: [label]
