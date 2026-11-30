@@ -1,11 +1,10 @@
-task_id: T10_mrnabench_mrl
+task_id: T09_mrnabench_mrl
 task_name: "Full-Length mRNA Mean Ribosome Loading (Sugimoto / mRNABench)"
 task_type: reg
 primary_metric: pearson
 do_norm: true
 trunc_strategy: head_tail
 
-# Generated via `python data_prep/homology_split.py --input_path data/mrnabench_mrl/mrl-sugimoto.parquet --output_dir data/mrnabench_mrl_split`
 train_csv_path: "${DATA_ROOT}/mrnabench_mrl_split/train.csv"
 val_csv_path:   "${DATA_ROOT}/mrnabench_mrl_split/val.csv"
 infer_csv_path: "${DATA_ROOT}/mrnabench_mrl_split/test.csv"

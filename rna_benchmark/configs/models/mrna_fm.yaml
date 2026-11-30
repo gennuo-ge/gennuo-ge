@@ -1,6 +1,6 @@
-model_id: mrnabert
+model_id: mrna_fm
 model_family: mrna_cds_specialist
-encoder_type: mrnabert
+encoder_type: mrna_fm
 is_pretrained: true
 base_model_path: multimolecule/mrnafm
 alphabet: RNA

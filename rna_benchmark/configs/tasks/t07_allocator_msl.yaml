@@ -1,4 +1,4 @@
-task_id: T08_allocator_msl
+task_id: T07_allocator_msl
 task_name: "mRNA 6-Compartment Subcellular Localization (Allocator / RNA-Scope)"
 task_type: multi_label
 primary_metric: macro_f1

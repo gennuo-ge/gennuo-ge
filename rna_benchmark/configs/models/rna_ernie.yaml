@@ -1,0 +1,9 @@
+model_id: rna_ernie
+model_family: general_rna_fm
+encoder_type: rna_ernie
+is_pretrained: true
+base_model_path: multimolecule/rnaernie
+alphabet: RNA
+features_mode: mean_pooling
+max_seq_len: 510
+amp_dtype: bf16

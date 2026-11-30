@@ -6,40 +6,51 @@ from typing import Any, Callable, Dict
 
 from .base import BaseRNAEncoder
 from .baselines import KmerMLPEncoder, OneHotCNNEncoder
-from .hf_rna import HFAutoRNAEncoder, NativeRNAFMEncoder
+from .hf_rna import HFAutoRNAEncoder, NativeRNAFMEncoder, OrthrusEncoder
 from .unirna import UniRNAEncoder
 
-# Model-family presets over HFAutoRNAEncoder so configs stay concise and self-documenting
+# Verified presets from BEACON (NeurIPS 2024), RnaBench, RNA-Scope, and mRNABench
 _HF_PRESETS: Dict[str, Dict[str, Any]] = {
+    # General ncRNA / RNA foundation models
     "rna_fm": {"base_model_path": "multimolecule/rnafm", "alphabet": "RNA"},
+    "rinalmo_giga": {"base_model_path": "multimolecule/rinalmo-giga", "alphabet": "RNA"},
+    "rinalmo_mega": {"base_model_path": "multimolecule/rinalmo-mega", "alphabet": "RNA"},
     "rinalmo": {"base_model_path": "multimolecule/rinalmo-giga", "alphabet": "RNA"},
-    "utr_lm": {"base_model_path": "multimolecule/utrlm-te_el", "alphabet": "RNA"},
+    "rna_ernie": {"base_model_path": "multimolecule/rnaernie", "alphabet": "RNA"},
     "ernie_rna": {"base_model_path": "multimolecule/ernierna", "alphabet": "RNA"},
-    "splicebert": {"base_model_path": "multimolecule/splicebert", "alphabet": "DNA"},
-    "mrnabert": {"base_model_path": "multimolecule/mrnafm", "alphabet": "RNA"},
+    "rna_msm": {"base_model_path": "multimolecule/rnamsm", "alphabet": "RNA"},
+    "rnabert": {"base_model_path": "multimolecule/rnabert", "alphabet": "RNA"},
+    # UTR / Splicing / CDS specialized RNA foundation models
+    "utrlm_mrl": {"base_model_path": "multimolecule/utrlm-mrl", "alphabet": "RNA"},
+    "utrlm_te_el": {"base_model_path": "multimolecule/utrlm-te_el", "alphabet": "RNA"},
+    "utr_lm": {"base_model_path": "multimolecule/utrlm-te_el", "alphabet": "RNA"},
+    "utrbert_3mer": {"base_model_path": "multimolecule/utrbert-3mer", "alphabet": "RNA"},
+    "utrbert_4mer": {"base_model_path": "multimolecule/utrbert-4mer", "alphabet": "RNA"},
+    "utrbert_5mer": {"base_model_path": "multimolecule/utrbert-5mer", "alphabet": "RNA"},
+    "utrbert_6mer": {"base_model_path": "multimolecule/utrbert-6mer", "alphabet": "RNA"},
+    "splicebert": {"base_model_path": "multimolecule/splicebert", "alphabet": "RNA"},
+    "splicebert_h510": {"base_model_path": "multimolecule/splicebert-human.510", "alphabet": "RNA"},
+    "mrna_fm": {"base_model_path": "multimolecule/mrnafm", "alphabet": "RNA"},
     "codonbert": {
-        "base_model_path": "multimolecule/codonbert",
+        "base_model_path": "lhallee/CodonBERT",
         "alphabet": "RNA",
         "kmer": 3,
         "kmer_stride": 3,
     },
-    "evo": {
-        "base_model_path": "togethercomputer/evo-1-8k-base",
-        "alphabet": "DNA",
-        "features_mode": "last_token",
-    },
 }
 
 ENCODER_REGISTRY: Dict[str, Callable[..., BaseRNAEncoder]] = {
-    # Baselines (no pretraining)
+    # Non-pretrained controls
     "onehot_cnn": OneHotCNNEncoder,
     "kmer_mlp": KmerMLPEncoder,
-    # Uni-RNA (supports both 'unirna' and legacy 'Uni-RNA' config key)
+    # Uni-RNA (pkugrc/Uni-RNA)
     "unirna": UniRNAEncoder,
     "Uni-RNA": UniRNAEncoder,
-    # Native packages
+    # Orthrus (Mamba full-length mRNA foundation model, #1 in mRNABench)
+    "orthrus": OrthrusEncoder,
+    # Native RNA-FM package
     "rna_fm_native": NativeRNAFMEncoder,
-    # Generic HuggingFace AutoModel
+    # Generic HuggingFace / multimolecule AutoModel
     "hf_automodel": HFAutoRNAEncoder,
 }
 
@@ -71,6 +82,7 @@ __all__ = [
     "KmerMLPEncoder",
     "UniRNAEncoder",
     "HFAutoRNAEncoder",
+    "OrthrusEncoder",
     "NativeRNAFMEncoder",
     "build_encoder",
 ]

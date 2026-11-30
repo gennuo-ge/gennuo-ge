@@ -1,24 +1,26 @@
-"""Adapters for open-source RNA foundation models (RNA-FM, RiNALMo, UTR-LM, SpliceBERT, mRNABERT, CodonBERT, ERNIE-RNA, Evo)."""
+"""Adapters for mainstream RNA foundation models benchmarked in BEACON, RnaBench, RNA-Scope, and mRNABench.
+
+Covers:
+  - `multimolecule/*` models via `RnaTokenizer` + `AutoModel`:
+    RiNALMo (giga/mega), RNA-FM, mRNA-FM, RNAErnie, ERNIE-RNA, RNA-MSM, RNABERT,
+    SpliceBERT (1024 / human.510), UTR-LM (mrl / te_el), 3UTRBERT (3mer..6mer)
+  - `Orthrus` (`quietflamingo/orthrus-base-4-track`): Mamba full-length mRNA foundation model
+  - `CodonBERT` (`lhallee/CodonBERT`) & generic HuggingFace `AutoModel` checkpoints
+"""
 
 from __future__ import annotations
 
 import logging
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 import torch
+from torch.nn.utils.rnn import pad_sequence
 
 from .base import BaseRNAEncoder, pool_hidden_states, to_kmer_string
 
 
 class HFAutoRNAEncoder(BaseRNAEncoder):
-    """Generic HuggingFace `AutoModel` + `AutoTokenizer` adapter for RNA/DNA language models.
-
-    Supports:
-    - `multimolecule/*` unified HF checkpoints (rnafm, rinalmo, utrlm, splicebert, ernierna, etc.)
-    - Official HuggingFace checkpoints (`trust_remote_code=True` when required)
-    - 1-mer raw strings, space-separated 1-mer strings (`space_separate_chars=True`),
-      overlapping k-mers (`kmer=6, kmer_stride=1`), and non-overlapping codons (`kmer=3, kmer_stride=3`).
-    """
+    """Unified adapter for `multimolecule/*` and standard HuggingFace RNA foundation models."""
 
     def __init__(
         self,
@@ -44,8 +46,6 @@ class HFAutoRNAEncoder(BaseRNAEncoder):
         if not base_model_path:
             raise ValueError("HFAutoRNAEncoder requires a non-empty `base_model_path`.")
 
-        from transformers import AutoModel, AutoTokenizer
-
         tok_source = tokenizer_path or base_model_path
         logging.info(
             "Initializing HFAutoRNAEncoder (model=%s, alphabet=%s, kmer=%d)",
@@ -53,21 +53,32 @@ class HFAutoRNAEncoder(BaseRNAEncoder):
             alphabet,
             kmer,
         )
-        # Try importing `multimolecule` if installed so its custom AutoModel classes register
-        try:
-            import multimolecule  # noqa: F401
-        except ImportError:
-            pass
 
-        self.tokenizer = AutoTokenizer.from_pretrained(
-            tok_source, trust_remote_code=trust_remote_code
-        )
-        if self.tokenizer.pad_token is None and self.tokenizer.eos_token is not None:
-            self.tokenizer.pad_token = self.tokenizer.eos_token
+        is_multimolecule = str(base_model_path).startswith("multimolecule/")
+        if is_multimolecule:
+            try:
+                import multimolecule  # noqa: F401
+                from multimolecule import AutoModel as MMAutoModel
+                from multimolecule import RnaTokenizer
+            except ImportError as exc:
+                raise ImportError(
+                    f"Model '{base_model_path}' requires `multimolecule`. "
+                    "Install it in `hf_rna_bench` via `pip install multimolecule`."
+                ) from exc
+            self.tokenizer = RnaTokenizer.from_pretrained(tok_source)
+            self.base_model = MMAutoModel.from_pretrained(base_model_path)
+        else:
+            from transformers import AutoModel, AutoTokenizer
 
-        self.base_model = AutoModel.from_pretrained(
-            base_model_path, trust_remote_code=trust_remote_code
-        )
+            self.tokenizer = AutoTokenizer.from_pretrained(
+                tok_source, trust_remote_code=trust_remote_code
+            )
+            if self.tokenizer.pad_token is None and self.tokenizer.eos_token is not None:
+                self.tokenizer.pad_token = self.tokenizer.eos_token
+            self.base_model = AutoModel.from_pretrained(
+                base_model_path, trust_remote_code=trust_remote_code
+            )
+
         cfg = self.base_model.config
         self.output_dim = int(
             getattr(cfg, "hidden_size", None)
@@ -128,6 +139,61 @@ class HFAutoRNAEncoder(BaseRNAEncoder):
             features_mode=self.features_mode,
             special_tokens_mask=special_mask,
         )
+
+
+class OrthrusEncoder(BaseRNAEncoder):
+    """Adapter for Orthrus (`quietflamingo/orthrus-base-4-track`), Mamba mRNA foundation model.
+
+    Orthrus achieved top performance on full-length mature mRNA tasks (TE, MRL, Half-Life,
+    Subcellular Localization) in mRNABench. Uses 4-channel ACGT one-hot input (`U -> T`).
+    """
+
+    _BASE_TO_CHANNEL: Dict[str, int] = {"A": 0, "C": 1, "G": 2, "T": 3}
+
+    def __init__(
+        self,
+        base_model_path: str = "quietflamingo/orthrus-base-4-track",
+        features_mode: str = "mean_pooling",
+        trust_remote_code: bool = True,
+        **kwargs,
+    ):
+        super().__init__(features_mode=features_mode, alphabet="DNA")
+        from transformers import AutoModel
+
+        logging.info("Initializing OrthrusEncoder from %s", base_model_path)
+        self.base_model = AutoModel.from_pretrained(
+            base_model_path, trust_remote_code=trust_remote_code
+        )
+        cfg = self.base_model.config
+        self.output_dim = int(getattr(cfg, "ssm_model_dim", 256))
+        self.base_model_path = base_model_path
+
+    def _batch_one_hot_acgt(self, sequences: List[str], device: torch.device) -> tuple[torch.Tensor, torch.Tensor]:
+        formatted = self.format_sequence_alphabet(sequences)  # uppercase + U->T
+        tensors: List[torch.Tensor] = []
+        lengths: List[int] = []
+        for s in formatted:
+            oh = torch.zeros((len(s), 4), dtype=torch.float32)
+            for i, ch in enumerate(s):
+                c_idx = self._BASE_TO_CHANNEL.get(ch)
+                if c_idx is not None:
+                    oh[i, c_idx] = 1.0
+            tensors.append(oh)
+            lengths.append(len(s))
+        padded = pad_sequence(tensors, batch_first=True, padding_value=0.0).to(device)
+        len_tensor = torch.tensor(lengths, dtype=torch.long, device=device)
+        return padded, len_tensor
+
+    def encode_batch(self, sequences: List[str]) -> torch.Tensor:
+        device = next(self.base_model.parameters()).device
+        padded_oh, lengths = self._batch_one_hot_acgt(sequences, device=device)
+        if hasattr(self.base_model, "representation") and self.features_mode.startswith("mean"):
+            return self.base_model.representation(padded_oh, lengths, channel_last=True)
+
+        hidden = self.base_model(padded_oh, channel_last=True)
+        max_len = hidden.size(1)
+        mask = (torch.arange(max_len, device=device)[None, :] < lengths[:, None]).float()
+        return pool_hidden_states(hidden, attention_mask=mask, features_mode=self.features_mode)
 
 
 class NativeRNAFMEncoder(BaseRNAEncoder):

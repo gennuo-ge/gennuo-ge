@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Batch runner for Phase 1A tasks on Linux GPU servers.
+# Batch runner for the 6 Foundational Phase 1A RNA Tasks (excludes CRISPR tasks).
 # Usage:
 #   RNA_BENCH_DATA_ROOT=/data/rna_bench_data GPU=0 bash scripts/run_phase1a_suite.sh unirna_l16 onehot_cnn
 set -euo pipefail
@@ -20,13 +20,12 @@ else
 fi
 
 TASKS=(
-  "configs/tasks/t04_beacon_crispr_on.yaml"
-  "configs/tasks/t07_rnaloc_mirna.yaml"
+  "configs/tasks/t06_rnaloc_mirna.yaml"
   "configs/tasks/t01_beacon_mrl.yaml"
   "configs/tasks/t03_beacon_switches.yaml"
   "configs/tasks/t02_beacon_isoform.yaml"
-  "configs/tasks/t05_beacon_modif_m6a.yaml"
-  "configs/tasks/t06_beacon_modif_12cls.yaml"
+  "configs/tasks/t04_beacon_modif_m6a.yaml"
+  "configs/tasks/t05_beacon_modif_12cls.yaml"
 )
 
 for task_cfg in "${TASKS[@]}"; do

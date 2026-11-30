@@ -1,0 +1,114 @@
+# Literature-Backed Task -> Top-Performing RNA Models Matrix
+# Grounded in empirical findings from BEACON (NeurIPS 2024), RnaBench, RNA-Scope, RiNALMo, and mRNABench.
+# Note: CRISPR on/off tasks are intentionally excluded from this foundational stage.
+
+env_groups:
+  # Run inside `conda activate unirna_bench`
+  unirna:
+    - onehot_cnn
+    - kmer_mlp
+    - unirna_l16
+    - unirna_l12
+    - unirna_l8
+    - unirna_l16_scratch
+
+  # Run inside `conda activate hf_rna_bench` (pip install multimolecule transformers)
+  hf_rna:
+    - rna_fm
+    - rinalmo_giga
+    - rinalmo_mega
+    - rna_ernie
+    - ernie_rna
+    - rna_msm
+    - rnabert
+    - utrlm_mrl
+    - utrlm_te_el
+    - utrbert_3mer
+    - utrbert_6mer
+    - splicebert
+    - splicebert_h510
+    - orthrus_base
+    - codonbert
+    - mrna_fm
+
+# Core General RNA Foundation Models evaluated across ALL foundational tasks
+core_general_models:
+  - onehot_cnn
+  - unirna_l16
+  - rinalmo_giga
+  - rna_fm
+  - rna_ernie
+  - ernie_rna
+
+tasks:
+  # ==================== Phase 1A: Ready-to-Run Foundational Tasks ====================
+  T01:
+    config: configs/tasks/t01_beacon_mrl.yaml
+    phase: "1A"
+    category: "Translation (5'UTR MRL)"
+    # Top specialists in BEACON & mRNABench: UTR-LM (mrl & te_el) and SpliceBERT
+    task_best_specialists: [utrlm_mrl, utrlm_te_el, splicebert]
+
+  T02:
+    config: configs/tasks/t02_beacon_isoform.yaml
+    phase: "1A"
+    category: "Splicing & 3'UTR Processing (APA Isoform)"
+    # Top specialists in BEACON & mRNABench: SpliceBERT, 3UTRBERT, Orthrus
+    task_best_specialists: [splicebert, splicebert_h510, utrbert_6mer, orthrus_base]
+
+  T03:
+    config: configs/tasks/t03_beacon_switches.yaml
+    phase: "1A"
+    category: "Synthetic RNA Regulation (Toehold Switches)"
+    # Top performers in BEACON: ERNIE-RNA / RNAErnie / RiNALMo / UTR-LM / RNA-MSM
+    task_best_specialists: [rna_msm, utrlm_te_el, splicebert]
+
+  T04:
+    config: configs/tasks/t04_beacon_modif_m6a.yaml
+    phase: "1A"
+    category: "Epitranscriptomics (Single-Site m6A)"
+    # Top performers in BEACON Modification: SpliceBERT, RNA-FM, RNAErnie, ERNIE-RNA
+    task_best_specialists: [splicebert, splicebert_h510]
+
+  T05:
+    config: configs/tasks/t05_beacon_modif_12cls.yaml
+    phase: "1A"
+    category: "Epitranscriptomics (12-Class Modification)"
+    # Top performers in BEACON Modification: SpliceBERT, RNA-FM, RNAErnie, ERNIE-RNA
+    task_best_specialists: [splicebert, splicebert_h510]
+
+  T06:
+    config: configs/tasks/t06_rnaloc_mirna.yaml
+    phase: "1A"
+    category: "ncRNA Subcellular Localization (miRNA) — Fast Smoke Test"
+    # Short ncRNA task: RNABERT, RNA-MSM, RiNALMo, RNA-FM, RNAErnie, ERNIE-RNA
+    task_best_specialists: [rnabert, rna_msm]
+
+  # ==================== Phase 1B: Full-Length Mature mRNA Tasks ====================
+  T07:
+    config: configs/tasks/t07_allocator_msl.yaml
+    phase: "1B"
+    category: "Full-Length mRNA Subcellular Localization (6 Compartments)"
+    # Top performers in mRNABench & RNA-Scope: Orthrus (full-length Mamba), 3UTRBERT, SpliceBERT
+    task_best_specialists: [orthrus_base, utrbert_6mer, splicebert, codonbert]
+
+  T08:
+    config: configs/tasks/t08_mrnabench_te.yaml
+    phase: "1B"
+    category: "Full-Length mRNA Translation Efficiency"
+    # Top performers in mRNABench: Orthrus (#1), UTR-LM, CodonBERT, mRNA-FM, SpliceBERT
+    task_best_specialists: [orthrus_base, utrlm_te_el, codonbert, mrna_fm, splicebert]
+
+  T09:
+    config: configs/tasks/t09_mrnabench_mrl.yaml
+    phase: "1B"
+    category: "Full-Length mRNA Mean Ribosome Loading"
+    # Top performers in mRNABench: Orthrus (#1), UTR-LM, CodonBERT, mRNA-FM
+    task_best_specialists: [orthrus_base, utrlm_mrl, codonbert, mrna_fm]
+
+  T10:
+    config: configs/tasks/t10_persist_halflife.yaml
+    phase: "1B"
+    category: "Engineered mRNA In-Cell Half-Life"
+    # Top performers in mRNABench: Orthrus, UTR-LM, 3UTRBERT, CodonBERT
+    task_best_specialists: [orthrus_base, utrlm_te_el, utrbert_6mer, codonbert]

@@ -60,15 +60,15 @@ def test_rnaloc_multistream_pickle_and_mirror_rewrite(tmp_path: Path):
     # Verify mirror URL priority & rewriting for domestic intranet servers
     entry = {
         "url": "https://drive.usercontent.google.com/download?id=abc",
-        "hf_mirror_url": "https://huggingface.co/datasets/jiahaozhang2003/beacon-crispr-on-target/resolve/main/val.csv",
-        "md5": "e8701952c684491059fe9a56ad82d4d9",
+        "hf_mirror_url": "https://huggingface.co/datasets/jiahaozhang2003/beacon-isoform/resolve/main/val.csv",
+        "md5": "67dd1e6750080e90fe9bd5798ad6c407",
     }
     urls, md5 = _candidate_urls(
         entry,
         prefer_hf_mirror=True,
         hf_endpoint="https://hf-mirror.com",
     )
-    assert md5 == "e8701952c684491059fe9a56ad82d4d9"
+    assert md5 == "67dd1e6750080e90fe9bd5798ad6c407"
     assert urls[0].startswith("https://hf-mirror.com/datasets/jiahaozhang2003/")
 
     gh_urls, _ = _candidate_urls(
@@ -76,6 +76,28 @@ def test_rnaloc_multistream_pickle_and_mirror_rewrite(tmp_path: Path):
         gh_proxy="https://ghfast.top",
     )
     assert gh_urls[0] == "https://ghfast.top/https://raw.githubusercontent.com/CSUBioGroup/RNALoc-LM/main/data/miTest.pkl"
+
+
+def test_task_model_matrix_integrity():
+    import yaml
+    from scripts.run_recommended_matrix import resolve_task_models
+
+    matrix_path = BENCH_ROOT / "configs" / "task_model_matrix.yaml"
+    matrix = yaml.safe_load(matrix_path.read_text(encoding="utf-8"))
+
+    # Ensure zero CRISPR tasks in foundational matrix
+    for tk, tv in matrix["tasks"].items():
+        assert "crispr" not in tk.lower() and "crispr" not in tv["config"].lower()
+        task_cfg_path = BENCH_ROOT / tv["config"]
+        assert task_cfg_path.exists(), f"Missing task config: {task_cfg_path}"
+
+        all_models = resolve_task_models(matrix, tk, env_group="all")
+        unirna_models = resolve_task_models(matrix, tk, env_group="unirna")
+        hf_models = resolve_task_models(matrix, tk, env_group="hf_rna")
+        assert set(all_models) == (set(unirna_models) | set(hf_models))
+        for m in all_models:
+            m_path = BENCH_ROOT / "configs" / "models" / f"{m}.yaml"
+            assert m_path.exists(), f"Missing model config: {m_path}"
 
 
 def test_beacon_modification_space_separated_and_center_a_filter(tmp_path: Path):

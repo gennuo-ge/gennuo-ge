@@ -49,5 +49,6 @@ else
 fi
 
 echo ""
-echo "[DONE] Server data provisioning finished! Ready to run:"
-echo "       RNA_BENCH_DATA_ROOT=${DATA_ROOT} GPU=0 bash scripts/run_phase1a_suite.sh onehot_cnn unirna_l16"
+echo "[DONE] Server data provisioning finished! Next commands:"
+echo "       python scripts/run_recommended_matrix.py --list"
+echo "       python scripts/run_recommended_matrix.py --env_group unirna --tasks T06 --data_root ${DATA_ROOT} --gpu 0"

@@ -1,0 +1,9 @@
+model_id: utrlm_mrl
+model_family: 5utr_specialist
+encoder_type: utrlm_mrl
+is_pretrained: true
+base_model_path: multimolecule/utrlm-mrl
+alphabet: RNA
+features_mode: mean_pooling
+max_seq_len: 1022
+amp_dtype: bf16

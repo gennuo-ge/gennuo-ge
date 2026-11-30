@@ -1,7 +1,7 @@
-task_id: T06_beacon_modif_12cls
-task_name: "Cross-Modification 12-Class Joint Prediction (MultiRM / BEACON)"
-task_type: multi_label
-primary_metric: mean_auroc
+task_id: T04_beacon_modif_m6a
+task_name: "Single Modification Site m6A (BEACON Center-A)"
+task_type: bin_cls
+primary_metric: auroc
 
 train_csv_path: "${DATA_ROOT}/beacon_modification/train.csv"
 val_csv_path:   "${DATA_ROOT}/beacon_modification/val.csv"
@@ -10,4 +10,5 @@ infer_csv_path: "${DATA_ROOT}/beacon_modification/test.csv"
 seq_column_name: sequence
 label_column_name_list: [label]
 space_separated_labels: true
-label_names: [hAm, hCm, hGm, hUm, hm1A, hm5C, hm5U, hm6A, hm6Am, hm7G, hPsi, Atol]
+filter_center_base: "A"
+select_label_idx: 7

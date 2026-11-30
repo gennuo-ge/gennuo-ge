@@ -1,6 +1,6 @@
-model_id: utr_lm
-model_family: utr_specialist
-encoder_type: utr_lm
+model_id: utrlm_te_el
+model_family: 5utr_specialist
+encoder_type: utrlm_te_el
 is_pretrained: true
 base_model_path: multimolecule/utrlm-te_el
 alphabet: RNA

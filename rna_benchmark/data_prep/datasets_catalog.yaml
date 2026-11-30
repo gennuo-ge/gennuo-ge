@@ -61,24 +61,6 @@ datasets:
         hf_mirror_url: "https://huggingface.co/datasets/jiahaozhang2003/beacon-programmable-rna-switches/resolve/main/test.csv"
         md5: "b39a2ee0aed350c3a67b3248f9499f17"
 
-  beacon_crispr_on:
-    excel_id: "P07-2"
-    phase: "1A"
-    description: "BEACON CRISPR On-Target Activity (1,453 / 207 / 416) — fastest smoke-test dataset"
-    files:
-      train.csv:
-        url: "https://drive.usercontent.google.com/download?id=1r5bie3ZKqxrEMX1jUw9IvZ_KGEvQ1eDF&export=download&confirm=t"
-        hf_mirror_url: "https://huggingface.co/datasets/jiahaozhang2003/beacon-crispr-on-target/resolve/main/train.csv"
-        md5: "8097f131c47842e76f44c1f097cfe0f5"
-      val.csv:
-        url: "https://drive.usercontent.google.com/download?id=1bGsIQphH7_4_xT1CmMZ8OnBjp1oECPFR&export=download&confirm=t"
-        hf_mirror_url: "https://huggingface.co/datasets/jiahaozhang2003/beacon-crispr-on-target/resolve/main/val.csv"
-        md5: "e8701952c684491059fe9a56ad82d4d9"
-      test.csv:
-        url: "https://drive.usercontent.google.com/download?id=1cvXpAiY0D1aD9yqsmbZKQo8hlv41LyJv&export=download&confirm=t"
-        hf_mirror_url: "https://huggingface.co/datasets/jiahaozhang2003/beacon-crispr-on-target/resolve/main/test.csv"
-        md5: "352b495a2687b332c410c23445611ae4"
-
   beacon_modification:
     excel_id: "P08-1 / P08-2"
     phase: "1A"
@@ -100,7 +82,7 @@ datasets:
   rnaloc_mirna:
     excel_id: "P06-2"
     phase: "1A"
-    description: "RNALoc-LM miRNA Subcellular Localization (1,011 train / 113 independent test)"
+    description: "RNALoc-LM miRNA Subcellular Localization (1,011 train / 113 test) — fastest smoke-test dataset"
     files:
       miTrain.pkl:
         url: "https://raw.githubusercontent.com/CSUBioGroup/RNALoc-LM/ea71476b2c05278664a4fb729184293425c27171/data/miTrain.pkl"
@@ -170,24 +152,6 @@ datasets:
         url: "https://huggingface.co/datasets/morrislab/vep-traitgym-mrna/resolve/a085525d5f6cadb50122c3b6b5b8e5e63c2a868a/vep-traitgym-complex.parquet"
       vep-traitgym-mendelian.parquet:
         url: "https://huggingface.co/datasets/morrislab/vep-traitgym-mrna/resolve/a085525d5f6cadb50122c3b6b5b8e5e63c2a868a/vep-traitgym-mendelian.parquet"
-
-  beacon_crispr_off:
-    excel_id: "P07-3"
-    phase: "1.5"
-    description: "BEACON CRISPR Off-Target Activity (14,223 / 2,032 / 4,064)"
-    files:
-      train.csv:
-        url: "https://drive.usercontent.google.com/download?id=11hKbT2nwziYtViYtYvXjRvsQM3l3WsnN&export=download&confirm=t"
-        hf_mirror_url: "https://huggingface.co/datasets/jiahaozhang2003/beacon-crispr-off-target/resolve/main/train.csv"
-        md5: "d914195edcbc3b47a28484f80b51f03a"
-      val.csv:
-        url: "https://drive.usercontent.google.com/download?id=1-y2nasubU32n58D4e3tSats7Xr8zMPYk&export=download&confirm=t"
-        hf_mirror_url: "https://huggingface.co/datasets/jiahaozhang2003/beacon-crispr-off-target/resolve/main/val.csv"
-        md5: "482c7097991a9f47ffe7db43eb613261"
-      test.csv:
-        url: "https://drive.usercontent.google.com/download?id=1a8WXhsKy8W-cL2vld3reSlD-mSfsCgM0&export=download&confirm=t"
-        hf_mirror_url: "https://huggingface.co/datasets/jiahaozhang2003/beacon-crispr-off-target/resolve/main/test.csv"
-        md5: "e98495340519632da40012cbb2c10624"
 
   rnaffinitydb:
     excel_id: "P09-2"

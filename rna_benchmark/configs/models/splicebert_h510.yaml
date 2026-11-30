@@ -1,0 +1,9 @@
+model_id: splicebert_h510
+model_family: pre_mrna_splicing_specialist
+encoder_type: splicebert_h510
+is_pretrained: true
+base_model_path: multimolecule/splicebert-human.510
+alphabet: RNA
+features_mode: mean_pooling
+max_seq_len: 508
+amp_dtype: bf16
