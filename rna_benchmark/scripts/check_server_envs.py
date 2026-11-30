@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Inspect existing conda environments on the Linux GPU server and verify benchmark readiness.
+"""Inspect server conda environments, existing Uni-RNA weights, and mirror connectivity.
 
-Designed for setups such as `/data/han_group/wanghengke/miniforge3` where environments like
-`unirna`, `rnafm`, `cdsbert`, `ERBR-RNA` already exist.
+Run this immediately after uploading `rna_benchmark` to `/data/han_group/wanghengke` via WinSCP:
+    python scripts/check_server_envs.py
 """
 
 from __future__ import annotations
@@ -11,6 +11,7 @@ import argparse
 import json
 import os
 import subprocess
+import urllib.request
 from pathlib import Path
 from typing import Dict, List
 
@@ -31,6 +32,15 @@ print(json.dumps(info))
 """
 
 REQUIRED_BENCH_DEPS = ["torch", "sklearn", "scipy", "pandas", "pyarrow", "yaml", "tqdm"]
+
+NETWORK_PROBES = [
+    ("Tsinghua PyPI (pip 国内源)", "https://pypi.tuna.tsinghua.edu.cn/simple/"),
+    ("HF-Mirror (模型与BEACON数据国内源)", "https://hf-mirror.com/"),
+    ("GitHub Proxy (ghfast.top)", "https://ghfast.top/"),
+    ("Zenodo (Allocator 数据源)", "https://zenodo.org/"),
+    ("HuggingFace Official", "https://huggingface.co/"),
+    ("GitHub Official", "https://github.com/"),
+]
 
 
 def detect_conda_root(cli_root: str | None) -> Path:
@@ -65,25 +75,43 @@ def probe_env(py_bin: Path) -> Dict[str, object] | None:
         return {"error": str(exc)}
 
 
+def probe_url(url: str, timeout: float = 4.0) -> bool:
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return 200 <= resp.status < 500
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def find_existing_unirna_weights(search_root: Path) -> List[Path]:
+    if not search_root.exists():
+        return []
+    found: List[Path] = []
+    for sub in ("unirna_L16", "unirna_L12", "unirna_L8"):
+        try:
+            for p in search_root.glob(f"*/**/{sub}"):
+                if (p / "config.json").exists():
+                    found.append(p)
+        except Exception:  # noqa: BLE001
+            pass
+    return found
+
+
 def main() -> None:
-    p = argparse.ArgumentParser(description="Check server conda environments for RNA Benchmark")
-    p.add_argument(
-        "--conda_root",
-        type=str,
-        default=None,
-        help="Miniforge/Conda root (auto-detects /data/han_group/wanghengke/miniforge3)",
-    )
+    p = argparse.ArgumentParser(description="Check server conda environments & network mirrors")
+    p.add_argument("--conda_root", type=str, default=None)
     p.add_argument(
         "--envs",
         type=str,
         nargs="*",
         default=["unirna", "hf_rna_bench", "rnafm", "cdsbert", "ERBR-RNA"],
-        help="Environment names under <conda_root>/envs/ to inspect",
     )
+    p.add_argument("--skip_net", action="store_true", help="Skip outbound mirror connectivity check")
     args = p.parse_args()
 
     conda_root = detect_conda_root(args.conda_root)
-    print(f"=== Inspecting Conda Root: {conda_root} ===\n")
+    print(f"=== 1. Conda Environments ({conda_root}) ===\n")
 
     for env_name in args.envs:
         py_bin = conda_root / "envs" / env_name / "bin" / "python"
@@ -92,10 +120,10 @@ def main() -> None:
             print(f"[{env_name:14s}] NOT FOUND ({py_bin})")
             if env_name == "hf_rna_bench":
                 print(
-                    "   -> Recommended creation for BEACON/RnaBench/mRNABench HF models:\n"
-                    "      conda create -n hf_rna_bench python=3.11 -y && conda activate hf_rna_bench\n"
-                    "      pip install torch --index-url https://download.pytorch.org/whl/cu124\n"
-                    "      pip install -r requirements.txt multimolecule huggingface_hub\n"
+                    "   -> Create with Tsinghua mirror (no GitHub access needed):\n"
+                    "      conda create -n hf_rna_bench python=3.11 -y\n"
+                    f"      {conda_root}/envs/hf_rna_bench/bin/pip install -i https://pypi.tuna.tsinghua.edu.cn/simple "
+                    "torch -r requirements.txt multimolecule huggingface_hub\n"
                 )
             continue
 
@@ -109,7 +137,7 @@ def main() -> None:
         if pkgs.get("unirna_tf"):
             capabilities.append("Uni-RNA (unirna_tf)")
         if pkgs.get("multimolecule"):
-            capabilities.append("MultiMolecule (RiNALMo/RNA-FM/UTR-LM/SpliceBERT/RNAErnie/ERNIE-RNA/3UTRBERT)")
+            capabilities.append("MultiMolecule (12+ RNA FMs)")
         if pkgs.get("fm"):
             capabilities.append("Native RNA-FM (fm)")
         if pkgs.get("transformers"):
@@ -127,11 +155,44 @@ def main() -> None:
             ]
             print(
                 f"   Missing deps : {missing_core}\n"
-                f"   Quick fix    : {conda_root}/envs/{env_name}/bin/pip install {' '.join(pip_names)}"
+                f"   Quick fix    : {conda_root}/envs/{env_name}/bin/pip install "
+                f"-i https://pypi.tuna.tsinghua.edu.cn/simple {' '.join(pip_names)}"
             )
         else:
             print("   Benchmark Core: READY")
         print()
+
+    workspace_root = conda_root.parent
+    existing_weights = find_existing_unirna_weights(workspace_root)
+    if existing_weights:
+        print(f"=== 2. Detected Existing Uni-RNA Weights under {workspace_root} ===")
+        for w in existing_weights[:6]:
+            print(f"   Found: {w}")
+        print()
+
+    if not args.skip_net:
+        print("=== 3. Outbound Mirror Connectivity Probe (4s timeout each) ===")
+        net_ok: Dict[str, bool] = {}
+        for label, url in NETWORK_PROBES:
+            ok = probe_url(url)
+            net_ok[url] = ok
+            status = "REACHABLE" if ok else "BLOCKED / TIMEOUT"
+            print(f"   {label:38s}: {status}")
+        print()
+        if net_ok.get("https://hf-mirror.com/"):
+            print(
+                "[RECOMMENDATION] `hf-mirror.com` is REACHABLE on this server!\n"
+                "  You can download datasets & HF models directly on the server without GitHub:\n"
+                "  export HF_ENDPOINT=https://hf-mirror.com\n"
+                "  python data_prep/download_datasets.py --phase 1A --data_root ../rna_bench_data --prefer_hf_mirror"
+            )
+        else:
+            print(
+                "[RECOMMENDATION] External mirrors are blocked on this server.\n"
+                "  Run `download_datasets.py` and `precache_hf_models.py` on your local Windows PC,\n"
+                "  upload `rna_bench_data/` and `hf_cache/` via WinSCP, and set:\n"
+                "  export HF_HOME=/data/han_group/wanghengke/hf_cache HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1"
+            )
 
 
 if __name__ == "__main__":

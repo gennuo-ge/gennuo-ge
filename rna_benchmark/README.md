@@ -47,54 +47,85 @@
 
 ---
 
-## 3. 全程在你的 Linux 服务器上运行的完整步骤（直接复用现有 `unirna` 环境）
+## 3. 本地下载 + WinSCP 上传服务器运行指南（适配服务器无法连 GitHub 场景）
 
-针对你服务器上的 `/data/han_group/wanghengke/miniforge3`，**直接复用已有的 `unirna` 环境**（无需重建），再配一个 `hf_rna_bench` 即可通过 `--auto_conda` 自动跨环境一键跑完所有模型：
+由于服务器无法直连 `github.com`，采用 **Windows 本地拉取代码 → WinSCP 上传到 `/data/han_group/wanghengke/` → 服务器清华源/镜像或离线运行** 的标准流程（仓库已配置 `.gitattributes` 强制 `LF` 换行符，WinSCP 上传不会破坏脚本）：
 
-```bash
-# 1. 登录服务器后开启 tmux，克隆代码到工作目录
-tmux new -s rna_bench
-cd /data/han_group/wanghengke
+### Step 1：在本地 Windows 电脑拉取最新代码并上传
+在本地终端（如 `D:\编程\大模型调研`）执行：
+```powershell
 git clone -b feat/rna-benchmark-phase1 https://github.com/gennuo-ge/gennuo-ge.git
-cd gennuo-ge/rna_benchmark
+```
+（或直接在浏览器下载分支压缩包：`https://github.com/gennuo-ge/gennuo-ge/archive/refs/heads/feat/rna-benchmark-phase1.zip` 解压。）
+然后用 **WinSCP** 将其中的 `rna_benchmark` 文件夹上传到服务器的 `/data/han_group/wanghengke/rna_benchmark`。
 
-# 2. 一键检查你现有的 unirna / rnafm / cdsbert / ERBR-RNA 环境就绪状态
+### Step 2：登录服务器一键体检环境与国内镜像连通性
+```bash
+tmux new -s rna_bench
+cd /data/han_group/wanghengke/rna_benchmark
+
+# 自动体检现有 unirna/rnafm 环境、查找已下载的 Uni-RNA 权重、并探测清华源与 hf-mirror.com 连通性
 python scripts/check_server_envs.py
+```
 
-# 3. 在现有 unirna 环境中补齐评估指标库（Uni-RNA 根目录默认未装这两个包）
-/data/han_group/wanghengke/miniforge3/envs/unirna/bin/pip install scikit-learn scipy
+### Step 3：复用现有 `unirna` 环境并（用清华源）配好 `hf_rna_bench`
+```bash
+# 1. 给现有的 unirna 环境用清华源补齐评估包（无需访问 GitHub）
+/data/han_group/wanghengke/miniforge3/envs/unirna/bin/pip install \
+  -i https://pypi.tuna.tsinghua.edu.cn/simple scikit-learn scipy
 
-#    如果你服务器上已有下载好的 unirna_L16 权重，直接软链过来即可免重新下载：
-#    mkdir -p weights && ln -s /你的已有路径/unirna_L16 weights/unirna_L16
+#    将你服务器上已有的 Uni-RNA 权重软链到 weights/（路径按 check_server_envs.py 提示替换）：
+mkdir -p weights && ln -s /你的已有路径/unirna_L16 weights/unirna_L16
 
-# 4. 新建 hf_rna_bench 统一运行其余 15 个 BEACON / RnaBench / mRNABench 顶尖模型（不污染旧环境）
+# 2. 新建 hf_rna_bench 承载其余 15 个主流 RNA 大模型（全程走清华源，不经过 GitHub）
 conda create -n hf_rna_bench python=3.11 -y
-/data/han_group/wanghengke/miniforge3/envs/hf_rna_bench/bin/pip install torch --index-url https://download.pytorch.org/whl/cu124
-/data/han_group/wanghengke/miniforge3/envs/hf_rna_bench/bin/pip install -r requirements.txt multimolecule huggingface_hub gdown
+/data/han_group/wanghengke/miniforge3/envs/hf_rna_bench/bin/pip install \
+  -i https://pypi.tuna.tsinghua.edu.cn/simple \
+  torch -r requirements.txt multimolecule huggingface_hub
+```
 
-# 5. 在服务器上直接下载 Phase 1A 基础任务数据（自动校验 MD5，对齐你的 Excel 文档）
-export HF_ENDPOINT="https://hf-mirror.com"
-export GH_PROXY="https://ghfast.top"
-# 若本地还没有 Uni-RNA 权重，取消下一行注释一并拉取：
-# export HF_TOKEN="hf_你的HuggingFace只读Token"
+### Step 4：下载数据集与模型权重（根据 `check_server_envs.py` 探测结果二选一）
 
-conda activate unirna
-DATA_ROOT=/data/han_group/wanghengke/rna_bench_data PHASE=1A bash scripts/server_bootstrap_and_download.sh
+- **情况 A（常见）：服务器连不上 GitHub，但能连通国内 `hf-mirror.com`**
+  ```bash
+  export HF_ENDPOINT="https://hf-mirror.com"
+  conda activate unirna
 
-# 6. 先用最快基础任务 T06 (miRNA 亚细胞定位) 跑 1 分钟跨环境闭环冒烟测试（--auto_conda 自动切换环境！）
+  # 直接在服务器上通过国内镜像高速下载 Phase 1A 数据集（自动校验官方 MD5）并完成预处理：
+  python data_prep/download_datasets.py --phase 1A --data_root ../rna_bench_data --prefer_hf_mirror
+  python data_prep/prepare_server_data.py --data_root ../rna_bench_data
+  ```
+- **情况 B：服务器完全无外网（连 `hf-mirror.com` 也不通）**
+  在你的 **本地 Windows 电脑** 上执行下面两条命令，再用 WinSCP 把生成的 `rna_bench_data` 和 `hf_cache` 拖到 `/data/han_group/wanghengke/`：
+  ```powershell
+  python data_prep\download_datasets.py --phase 1A --data_root D:\编程\大模型调研\rna_bench_data --prefer_hf_mirror
+  python scripts\precache_hf_models.py --cache_dir D:\编程\大模型调研\hf_cache
+  ```
+  上传后在服务器上运行一次预处理并开启离线环境变量：
+  ```bash
+  conda activate unirna
+  python data_prep/prepare_server_data.py --data_root ../rna_bench_data
+  export HF_HOME=/data/han_group/wanghengke/hf_cache
+  export HF_HUB_OFFLINE=1
+  export TRANSFORMERS_OFFLINE=1
+  ```
+
+### Step 5：一键启动跨环境自动评测与生成榜单
+```bash
+# 1. 先跑最快基础任务 T06 (miRNA 亚细胞定位) 1 分钟验证跨环境全自动闭环
 python scripts/run_recommended_matrix.py \
   --auto_conda \
   --tasks T06 \
   --data_root /data/han_group/wanghengke/rna_bench_data \
   --gpu 0
 
-# 7. 冒烟通过后，一键跑满 Phase 1A 全部 6 个基础任务 × 各任务最优模型矩阵
+# 2. 验证通过后，一键跑满 Phase 1A 全部 6 个基础任务 × 各任务最优模型矩阵
 python scripts/run_recommended_matrix.py \
   --auto_conda \
   --phase 1A \
   --data_root /data/han_group/wanghengke/rna_bench_data \
   --gpu 0
 
-# 8. 查看自动汇总的双轨排行榜
+# 3. 查看汇总排行榜
 cat outputs/benchmark/leaderboard.md
 ```

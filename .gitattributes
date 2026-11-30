@@ -1,0 +1,8 @@
+# Enforce Unix LF line endings so downloading on Windows and uploading via WinSCP
+# to Linux servers never breaks bash scripts with CRLF (\r\n) errors.
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.md text eol=lf

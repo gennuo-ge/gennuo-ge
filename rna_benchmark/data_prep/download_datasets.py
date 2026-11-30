@@ -59,6 +59,12 @@ def _rewrite_url_for_mirrors(
     return url
 
 
+DEFAULT_GH_PROXIES = [
+    "https://ghfast.top",
+    "https://gh-proxy.com",
+]
+
+
 def _candidate_urls(
     entry: str | Dict[str, Any],
     prefer_hf_mirror: bool = False,
@@ -66,18 +72,40 @@ def _candidate_urls(
     gh_proxy: Optional[str] = None,
 ) -> tuple[List[str], Optional[str]]:
     if isinstance(entry, str):
-        return [_rewrite_url_for_mirrors(entry, hf_endpoint, gh_proxy)], None
+        entry = {"url": entry}
 
-    primary = entry["url"]
-    hf_mirror = entry.get("hf_mirror_url")
-    expected_md5 = entry.get("md5")
+    primary: str = entry["url"]
+    hf_mirror: Optional[str] = entry.get("hf_mirror_url")
+    expected_md5: Optional[str] = entry.get("md5")
 
     raw_list = [hf_mirror, primary] if (prefer_hf_mirror and hf_mirror) else [primary, hf_mirror]
-    urls = [
-        _rewrite_url_for_mirrors(u, hf_endpoint=hf_endpoint, gh_proxy=gh_proxy)
-        for u in raw_list
-        if u
-    ]
+    urls: List[str] = []
+
+    for u in raw_list:
+        if not u:
+            continue
+        rewritten = _rewrite_url_for_mirrors(u, hf_endpoint=hf_endpoint, gh_proxy=gh_proxy)
+        if rewritten not in urls:
+            urls.append(rewritten)
+
+        # Automatic domestic mirror fallbacks when direct huggingface.co / githubusercontent time out
+        if u.startswith("https://huggingface.co/"):
+            auto_hf = "https://hf-mirror.com" + u[len("https://huggingface.co") :]
+            if auto_hf not in urls:
+                if prefer_hf_mirror and not hf_endpoint:
+                    urls.insert(0, auto_hf)
+                else:
+                    urls.append(auto_hf)
+
+        if u.startswith("https://raw.githubusercontent.com/"):
+            for proxy in DEFAULT_GH_PROXIES:
+                proxied = f"{proxy.rstrip('/')}/{u}"
+                if proxied not in urls:
+                    if prefer_hf_mirror and not gh_proxy:
+                        urls.insert(0, proxied)
+                    else:
+                        urls.append(proxied)
+
     return urls, expected_md5
 
 
