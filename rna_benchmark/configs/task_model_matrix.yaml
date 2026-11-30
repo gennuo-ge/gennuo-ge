@@ -2,8 +2,14 @@
 # Grounded in empirical findings from BEACON (NeurIPS 2024), RnaBench, RNA-Scope, RiNALMo, and mRNABench.
 # Note: CRISPR on/off tasks are intentionally excluded from this foundational stage.
 
+# Maps each logical benchmark env_group to the actual conda environment name on the server
+conda_env_map:
+  unirna: unirna          # Existing `/data/han_group/wanghengke/miniforge3/envs/unirna`
+  hf_rna: hf_rna_bench    # Unified HF/MultiMolecule env for BEACON/RnaBench/mRNABench models
+  rnafm_native: rnafm     # Optional existing `/data/han_group/wanghengke/miniforge3/envs/rnafm`
+
 env_groups:
-  # Run inside `conda activate unirna_bench`
+  # Runs directly inside your existing `conda activate unirna`
   unirna:
     - onehot_cnn
     - kmer_mlp
@@ -12,7 +18,7 @@ env_groups:
     - unirna_l8
     - unirna_l16_scratch
 
-  # Run inside `conda activate hf_rna_bench` (pip install multimolecule transformers)
+  # Runs inside `conda activate hf_rna_bench` (`pip install multimolecule transformers`)
   hf_rna:
     - rna_fm
     - rinalmo_giga
@@ -30,6 +36,10 @@ env_groups:
     - orthrus_base
     - codonbert
     - mrna_fm
+
+  # Optional: if using your existing `rnafm` conda env with `rna_fm_native`
+  rnafm_native:
+    - rna_fm_native
 
 # Core General RNA Foundation Models evaluated across ALL foundational tasks
 core_general_models:
