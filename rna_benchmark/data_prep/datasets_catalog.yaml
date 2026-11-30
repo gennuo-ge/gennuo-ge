@@ -1,0 +1,249 @@
+# Complete Server-Side Dataset Catalog
+# 100% aligned with every data download link in `RNA下游任务与Benchmark.xlsx` (P03-1 .. P10-3),
+# plus MD5-verified Hugging Face mirror fallback URLs for BEACON datasets when Google Drive
+# is blocked or throttled on domestic campus/intranet GPU servers.
+
+datasets:
+  # ==========================================================================
+  # Phase 1A — Ready-to-run Single-Sequence Tasks (Official train/val/test)
+  # ==========================================================================
+  beacon_mrl:
+    excel_id: "P04-3"
+    phase: "1A"
+    description: "BEACON 5'UTR Mean Ribosome Loading (76,319 / 7,600 / 7,600)"
+    files:
+      train.csv:
+        url: "https://drive.usercontent.google.com/download?id=1zKYebBaMN6_NgvM6a3XBgbQxN3qEDAOt&export=download&confirm=t"
+        hf_mirror_url: "https://huggingface.co/datasets/jiahaozhang2003/beacon-mean-ribosome-loading/resolve/main/train.csv"
+        md5: "2ba0a98eea3dabc2074ecce96ae2da2d"
+      val.csv:
+        url: "https://drive.usercontent.google.com/download?id=1mV8clAaNQ_09Lx_BBWQzfmHZGlN3xpGR&export=download&confirm=t"
+        hf_mirror_url: "https://huggingface.co/datasets/jiahaozhang2003/beacon-mean-ribosome-loading/resolve/main/val.csv"
+        md5: "b6fef94321ec4f393dcc13aa4fcd7c91"
+      test.csv:
+        url: "https://drive.usercontent.google.com/download?id=1hxsNdhksimPZ4MDxXGMh4QskXnyE8fGn&export=download&confirm=t"
+        hf_mirror_url: "https://huggingface.co/datasets/jiahaozhang2003/beacon-mean-ribosome-loading/resolve/main/test.csv"
+        md5: "2d38c70b3636be7fe2d85889a9ad5a0b"
+
+  beacon_isoform:
+    excel_id: "P10-3"
+    phase: "1A"
+    description: "BEACON APA Proximal Isoform Ratio (145,463 / 33,170 / 49,755)"
+    files:
+      train.csv:
+        url: "https://drive.usercontent.google.com/download?id=1iQi8AzEkQk-scxwAc-vQmWiRrnn4Vxkv&export=download&confirm=t"
+        hf_mirror_url: "https://huggingface.co/datasets/jiahaozhang2003/beacon-isoform/resolve/main/train.csv"
+        md5: "b9598410cf1c1f33f003dfd0785bdd7e"
+      val.csv:
+        url: "https://drive.usercontent.google.com/download?id=1t42XgBp3inxi_9IAtNququjA5IgX48yB&export=download&confirm=t"
+        hf_mirror_url: "https://huggingface.co/datasets/jiahaozhang2003/beacon-isoform/resolve/main/val.csv"
+        md5: "67dd1e6750080e90fe9bd5798ad6c407"
+      test.csv:
+        url: "https://drive.usercontent.google.com/download?id=153p_-MLNtlH4T0-aWA6Qg-LCA4aVghFX&export=download&confirm=t"
+        hf_mirror_url: "https://huggingface.co/datasets/jiahaozhang2003/beacon-isoform/resolve/main/test.csv"
+        md5: "f54b1a1afd73a4bb25d57488fa6f13d1"
+
+  beacon_switches:
+    excel_id: "P07-1"
+    phase: "1A"
+    description: "BEACON Programmable RNA Switches ON/OFF/ON_OFF (73,227 / 9,153 / 9,154)"
+    files:
+      train.csv:
+        url: "https://drive.usercontent.google.com/download?id=17jIvJoi1eiPL4keNIjWeDtM5-GBmv3Ym&export=download&confirm=t"
+        hf_mirror_url: "https://huggingface.co/datasets/jiahaozhang2003/beacon-programmable-rna-switches/resolve/main/train.csv"
+        md5: "adbe31a6eba54044069e9548385ad834"
+      val.csv:
+        url: "https://drive.usercontent.google.com/download?id=1p6sHYczPnrP0_0orMo4JA-1oLfOvIjpe&export=download&confirm=t"
+        hf_mirror_url: "https://huggingface.co/datasets/jiahaozhang2003/beacon-programmable-rna-switches/resolve/main/val.csv"
+        md5: "c49cf21770fdc3553bb965aee47b03b1"
+      test.csv:
+        url: "https://drive.usercontent.google.com/download?id=1LqTgpgbYf57IhVJrJxUPAuix41lBLFCl&export=download&confirm=t"
+        hf_mirror_url: "https://huggingface.co/datasets/jiahaozhang2003/beacon-programmable-rna-switches/resolve/main/test.csv"
+        md5: "b39a2ee0aed350c3a67b3248f9499f17"
+
+  beacon_modification:
+    excel_id: "P08-1 / P08-2"
+    phase: "1A"
+    description: "BEACON / MultiRM 12-Class RNA Modification (304,661 / 3,599 / 1,200)"
+    files:
+      train.csv:
+        url: "https://drive.usercontent.google.com/download?id=1Lzw33CdwzgBmkVuuRNCak8HpSnTeVw-P&export=download&confirm=t"
+        hf_mirror_url: "https://huggingface.co/datasets/jiahaozhang2003/beacon-modification/resolve/main/train.csv"
+        md5: "25a7f6ff11c46e34e6a73c4283b5877e"
+      val.csv:
+        url: "https://drive.usercontent.google.com/download?id=1vBWES5oBzzGfqQyoLztDGjKOAmdNfli8&export=download&confirm=t"
+        hf_mirror_url: "https://huggingface.co/datasets/jiahaozhang2003/beacon-modification/resolve/main/val.csv"
+        md5: "4d0e95554035547e329b8c8bc38e00f2"
+      test.csv:
+        url: "https://drive.usercontent.google.com/download?id=1CRGsN7vQNwQta_B5E6NPriMh8YOfnwUK&export=download&confirm=t"
+        hf_mirror_url: "https://huggingface.co/datasets/jiahaozhang2003/beacon-modification/resolve/main/test.csv"
+        md5: "6e55e94c0c450db3ec8277bfcb7464aa"
+
+  rnaloc_mirna:
+    excel_id: "P06-2"
+    phase: "1A"
+    description: "RNALoc-LM miRNA Subcellular Localization (1,011 train / 113 test) — fastest smoke-test dataset"
+    files:
+      miTrain.pkl:
+        url: "https://raw.githubusercontent.com/CSUBioGroup/RNALoc-LM/ea71476b2c05278664a4fb729184293425c27171/data/miTrain.pkl"
+      miTest.pkl:
+        url: "https://raw.githubusercontent.com/CSUBioGroup/RNALoc-LM/ea71476b2c05278664a4fb729184293425c27171/data/miTest.pkl"
+
+  # ==========================================================================
+  # Phase 1B — Full-Length mRNA & Multi-Task Archives (Prepared via prepare_server_data.py)
+  # ==========================================================================
+  mrnabench_te:
+    excel_id: "P04-2"
+    phase: "1B"
+    description: "mRNABench Human Translation Efficiency (te_human.parquet, 10,281 rows)"
+    files:
+      te_human.parquet:
+        url: "https://huggingface.co/datasets/morrislab/translation-efficiency-human/resolve/55a142a823b140393506b8d50e33b4cc02f2b23c/te_human.parquet"
+
+  mrnabench_mrl:
+    excel_id: "P05-1"
+    phase: "1B"
+    description: "mRNABench Full-Length mRNA MRL Sugimoto (mrl-sugimoto.parquet, 11,693 rows)"
+    files:
+      mrl-sugimoto.parquet:
+        url: "https://huggingface.co/datasets/morrislab/mrl-sugimoto/resolve/4d7404895e8ca1143d769e7f445972bf7ef4b51d/mrl-sugimoto.parquet"
+
+  persist_halflife:
+    excel_id: "P05-2"
+    phase: "1B"
+    description: "PERSIST-seq Engineered mRNA In-Cell Half-Life (mrl-hl-lbkwk.parquet, 203 rows)"
+    files:
+      mrl-hl-lbkwk.parquet:
+        url: "https://huggingface.co/datasets/morrislab/mrl-hl-lbkwk/resolve/144d6d835fc59a6953a9c8f31b1ffc16a47dd04d/mrl-hl-lbkwk.parquet"
+
+  allocator_msl:
+    excel_id: "P06-1"
+    phase: "1B"
+    description: "Allocator 6-Compartment mRNA Subcellular Localization (17,298 transcripts)"
+    files:
+      Allocator-main.zip:
+        url: "https://zenodo.org/api/records/13235798/files/Allocator-main.zip/content"
+
+  graphprot_rbp24:
+    excel_id: "P04-1 / P09-1"
+    phase: "1B"
+    description: "GraphProt RBP-24 CLIP Positive/Negative FASTA Archive"
+    files:
+      GraphProt_CLIP_sequences.tar.bz2:
+        url: "https://www.bioinf.uni-freiburg.de/~biwebsyn/software/graphprot/GraphProt_CLIP_sequences.tar.bz2"
+
+  sample_gsm4084997_raw:
+    excel_id: "P04-3-raw"
+    phase: "1B"
+    description: "Original Sample et al. GEO GSM4084997 Varying-Length 5'UTR Raw Table"
+    files:
+      GSM4084997_varying_length_25to100.csv.gz:
+        url: "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4084nnn/GSM4084997/suppl/GSM4084997_varying_length_25to100.csv.gz"
+
+  # ==========================================================================
+  # Phase 1.5 — Paired-Input / Variant / Interaction Tasks from Excel
+  # ==========================================================================
+  vep_traitgym:
+    excel_id: "P06-3"
+    phase: "1.5"
+    description: "TraitGym / mRNABench UTR Variant Effect Prediction (Complex & Mendelian)"
+    files:
+      vep-traitgym-complex.parquet:
+        url: "https://huggingface.co/datasets/morrislab/vep-traitgym-mrna/resolve/a085525d5f6cadb50122c3b6b5b8e5e63c2a868a/vep-traitgym-complex.parquet"
+      vep-traitgym-mendelian.parquet:
+        url: "https://huggingface.co/datasets/morrislab/vep-traitgym-mrna/resolve/a085525d5f6cadb50122c3b6b5b8e5e63c2a868a/vep-traitgym-mendelian.parquet"
+
+  rnaffinitydb:
+    excel_id: "P09-2"
+    phase: "1.5"
+    description: "RNAffinityDB Measured Kd / kon / koff Table (v20261004)"
+    files:
+      database_affinity_kon_koff_v20261004.xlsx:
+        url: "https://www.ultrarnalab.com/RNAffinityDB.php?file=database_affinity_kon_koff_v20261004.xlsx"
+
+  mirtarclash:
+    excel_id: "P09-3"
+    phase: "1.5"
+    description: "MirTarCLASH Human mRNA-miRNA Interaction CSV"
+    files:
+      human_mRNA_chira_download.csv:
+        url: "https://cosbi.ee.ncku.edu.tw/MirTarClash_static/download/human_mRNA_chira_download.csv"
+
+  deepasmrna_splicing:
+    excel_id: "P10-2"
+    phase: "1.5"
+    description: "DeepASmRNA Plant Alternative Splicing (Arabidopsis & Rice)"
+    files:
+      ara100.seq.train:
+        url: "https://raw.githubusercontent.com/CMB-BNU/DeepASmRNA/cd27ff73cb69e4a6ad02e8be92d2714aa9daddfe/example_data/ara100.seq.train"
+      ara100.seq.val:
+        url: "https://raw.githubusercontent.com/CMB-BNU/DeepASmRNA/cd27ff73cb69e4a6ad02e8be92d2714aa9daddfe/example_data/ara100.seq.val"
+      ara100.seq.test:
+        url: "https://raw.githubusercontent.com/CMB-BNU/DeepASmRNA/cd27ff73cb69e4a6ad02e8be92d2714aa9daddfe/example_data/ara100.seq.test"
+      rice100.seq.train:
+        url: "https://raw.githubusercontent.com/CMB-BNU/DeepASmRNA/cd27ff73cb69e4a6ad02e8be92d2714aa9daddfe/example_data/rice100.seq.train"
+      rice100.seq.val:
+        url: "https://raw.githubusercontent.com/CMB-BNU/DeepASmRNA/cd27ff73cb69e4a6ad02e8be92d2714aa9daddfe/example_data/rice100.seq.val"
+      rice100.seq.test:
+        url: "https://raw.githubusercontent.com/CMB-BNU/DeepASmRNA/cd27ff73cb69e4a6ad02e8be92d2714aa9daddfe/example_data/rice100.seq.test"
+
+  # ==========================================================================
+  # Phase 2 — 2D Structure & Per-Nucleotide Tasks from Excel
+  # ==========================================================================
+  bprna_ssp:
+    excel_id: "P03-1"
+    phase: "2"
+    description: "bpRNA TR0 / VL0 / TS0 Secondary Structure Pairing Dataset"
+    files:
+      bpRNA_dataset.zip:
+        url: "https://www.dropbox.com/s/w3kc4iro8ztbf3m/bpRNA_dataset.zip?dl=1"
+
+  beacon_contact_map:
+    excel_id: "P03-2"
+    phase: "2"
+    description: "BEACON 3D ContactMap Index CSVs (291 PDB ContactMaps)"
+    files:
+      train.csv:
+        url: "https://drive.usercontent.google.com/download?id=1si4ThebR6KByND-URoMz9CEpqGoTdVEU&export=download&confirm=t"
+        hf_mirror_url: "https://huggingface.co/datasets/jiahaozhang2003/beacon-contact-map/resolve/main/train.csv"
+      val.csv:
+        url: "https://drive.usercontent.google.com/download?id=1KMoCiMjMXENVZvPQoYJDlOneFTqtfvLs&export=download&confirm=t"
+        hf_mirror_url: "https://huggingface.co/datasets/jiahaozhang2003/beacon-contact-map/resolve/main/val.csv"
+      test.csv:
+        url: "https://drive.usercontent.google.com/download?id=14paaafC8aeRLae_Yh3ueFP3BmVO9HWW3&export=download&confirm=t"
+        hf_mirror_url: "https://huggingface.co/datasets/jiahaozhang2003/beacon-contact-map/resolve/main/test.csv"
+
+  beacon_degradation:
+    excel_id: "P05-3"
+    phase: "2"
+    description: "OpenVaccine / BEACON RNA Chemical Degradation JSONs"
+    files:
+      train_1.json:
+        url: "https://drive.usercontent.google.com/download?id=1jE31JEgtWvbyQVzb5pJ_VlqCZ8pelDJQ&export=download&confirm=t"
+        hf_mirror_url: "https://huggingface.co/datasets/jiahaozhang2003/beacon-degradation/resolve/main/train-val-test/train_1.json"
+        md5: "54b884a854f2f5a6d7e7d1309ab22d76"
+      val_1.json:
+        url: "https://drive.usercontent.google.com/download?id=158OzEkqPJ34-3xLPKzBxLlstIskb7BbC&export=download&confirm=t"
+        hf_mirror_url: "https://huggingface.co/datasets/jiahaozhang2003/beacon-degradation/resolve/main/train-val-test/val_1.json"
+      test_1.json:
+        url: "https://drive.usercontent.google.com/download?id=1xMd5PW0vNPCKTHRGDrtpzLRMBGGXbTzo&export=download&confirm=t"
+        hf_mirror_url: "https://huggingface.co/datasets/jiahaozhang2003/beacon-degradation/resolve/main/train-val-test/test_1.json"
+        md5: "d7deab0cd46054d9b31cc118f558e5c4"
+
+  beacon_spliceai:
+    excel_id: "P10-1"
+    phase: "2"
+    description: "BEACON SpliceAI 100-nt Splice Site Classification CSVs"
+    files:
+      train.csv:
+        url: "https://drive.usercontent.google.com/download?id=1QNKxRzk13azCJY6U_KArFhj19SDppIt7&export=download&confirm=t"
+        hf_mirror_url: "https://huggingface.co/datasets/jiahaozhang2003/beacon-spliceai/resolve/main/train.csv"
+        md5: "08bb3223f69f601351ebad4f5554a2bd"
+      val.csv:
+        url: "https://drive.usercontent.google.com/download?id=1Ovggdd1qSGhYVXZMc43GKVo_Vh61vVoP&export=download&confirm=t"
+        hf_mirror_url: "https://huggingface.co/datasets/jiahaozhang2003/beacon-spliceai/resolve/main/val.csv"
+        md5: "7d02d28473465c59425a63f5d54e4af6"
+      test.csv:
+        url: "https://drive.usercontent.google.com/download?id=11s2WTAiq5FLWGiqANAhRh6wQ6yAGJORx&export=download&confirm=t"
+        hf_mirror_url: "https://huggingface.co/datasets/jiahaozhang2003/beacon-spliceai/resolve/main/test.csv"
+        md5: "ffbb3c0fada89f1c9d0178b9ef959294"

@@ -1,0 +1,9 @@
+model_id: rinalmo_mega
+model_family: general_rna_fm
+encoder_type: rinalmo_mega
+is_pretrained: true
+base_model_path: multimolecule/rinalmo-mega
+alphabet: RNA
+features_mode: mean_pooling
+max_seq_len: 1022
+amp_dtype: bf16

@@ -1,0 +1,9 @@
+model_id: utrbert_6mer
+model_family: 3utr_specialist
+encoder_type: utrbert_6mer
+is_pretrained: true
+base_model_path: multimolecule/utrbert-6mer
+alphabet: RNA
+features_mode: mean_pooling
+max_seq_len: 510
+amp_dtype: bf16

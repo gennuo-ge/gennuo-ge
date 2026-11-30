@@ -1,0 +1,14 @@
+model_id: onehot_cnn
+model_family: baseline_scratch
+encoder_type: onehot_cnn
+is_pretrained: false
+hidden_dim: 256
+num_layers: 3
+max_seq_len: 4096
+full_ft_overrides:
+  batch_size: 64
+  num_epochs: 35
+  lr_grid:
+    - {base_lr: 0.0003, head_lr: 0.0003}
+    - {base_lr: 0.001,  head_lr: 0.001}
+    - {base_lr: 0.003,  head_lr: 0.003}

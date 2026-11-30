@@ -1,0 +1,8 @@
+model_id: unirna_l8
+model_family: general_rna_fm
+encoder_type: unirna
+is_pretrained: true
+base_model_path: weights/unirna_L8
+features_mode: mean_pooling
+max_seq_len: 1024
+amp_dtype: bf16

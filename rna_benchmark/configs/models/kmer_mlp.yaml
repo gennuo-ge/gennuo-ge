@@ -1,0 +1,14 @@
+model_id: kmer_mlp
+model_family: baseline_scratch
+encoder_type: kmer_mlp
+is_pretrained: false
+k: 4
+hidden_dim: 256
+max_seq_len: 8192
+full_ft_overrides:
+  batch_size: 128
+  num_epochs: 35
+  lr_grid:
+    - {base_lr: 0.0005, head_lr: 0.0005}
+    - {base_lr: 0.001,  head_lr: 0.001}
+    - {base_lr: 0.003,  head_lr: 0.003}

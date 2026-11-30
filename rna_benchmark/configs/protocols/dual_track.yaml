@@ -1,0 +1,34 @@
+# Official Strict Dual-Track RNA Benchmark Protocol
+seeds: [0, 1, 2]
+features_mode: mean_pooling
+trunc_strategy: head_tail
+lr_scheduler: cosine
+warmup_ratio: 0.05
+max_grad_norm: 1.0
+weight_decay: 0.01
+
+tracks:
+  frozen_probe:
+    freeze_backbone: true
+    cache_embeddings: true
+    head_arch: linear
+    num_epochs: 40
+    batch_size: 128
+    patience: 6
+    lr_grid:
+      - {head_lr: 0.0001}
+      - {head_lr: 0.0005}
+      - {head_lr: 0.001}
+      - {head_lr: 0.005}
+
+  full_ft:
+    freeze_backbone: false
+    cache_embeddings: false
+    head_arch: linear
+    num_epochs: 25
+    batch_size: 32
+    patience: 5
+    lr_grid:
+      - {base_lr: 0.00001, head_lr: 0.0005}
+      - {base_lr: 0.00003, head_lr: 0.001}
+      - {base_lr: 0.0001,  head_lr: 0.001}

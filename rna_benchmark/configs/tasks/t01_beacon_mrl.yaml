@@ -1,0 +1,12 @@
+task_id: T01_beacon_mrl
+task_name: "5'UTR Mean Ribosome Loading (BEACON)"
+task_type: reg
+primary_metric: r2
+do_norm: true
+
+train_csv_path: "${DATA_ROOT}/beacon_mrl/train.csv"
+val_csv_path:   "${DATA_ROOT}/beacon_mrl/val.csv"
+infer_csv_path: "${DATA_ROOT}/beacon_mrl/test.csv"
+
+seq_col_idx: 0
+label_col_indices: [1]

@@ -1,0 +1,12 @@
+model_id: orthrus_base
+model_family: mrna_specialist_mamba
+encoder_type: orthrus
+is_pretrained: true
+base_model_path: quietflamingo/orthrus-base-4-track
+features_mode: mean_pooling
+# Orthrus uses a Mamba SSM backbone with unconstrained sequence length (no 1024-nt cap)
+max_seq_len: 12288
+amp_dtype: bf16
+full_ft_overrides:
+  batch_size: 16
+  grad_acc_steps: 2

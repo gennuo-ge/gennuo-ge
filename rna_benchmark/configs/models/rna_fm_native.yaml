@@ -1,0 +1,8 @@
+model_id: rna_fm_native
+model_family: general_rna_fm
+encoder_type: rna_fm_native
+is_pretrained: true
+# Runs directly inside your existing `conda activate rnafm` environment (`import fm`)
+features_mode: mean_pooling
+max_seq_len: 1022
+amp_dtype: bf16

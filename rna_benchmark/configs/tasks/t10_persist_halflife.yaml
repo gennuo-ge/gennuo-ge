@@ -1,0 +1,13 @@
+task_id: T10_persist_halflife
+task_name: "Engineered mRNA In-Cell Half-Life (PERSIST-seq / mRNABench)"
+task_type: reg
+primary_metric: pearson
+do_norm: true
+trunc_strategy: head_tail
+
+train_csv_path: "${DATA_ROOT}/persist_halflife_split/train.csv"
+val_csv_path:   "${DATA_ROOT}/persist_halflife_split/val.csv"
+infer_csv_path: "${DATA_ROOT}/persist_halflife_split/test.csv"
+
+seq_column_name: sequence
+label_column_name_list: [target_in_cell_half_life]

@@ -1,0 +1,10 @@
+model_id: rnabert
+model_family: general_rna_fm
+encoder_type: rnabert
+is_pretrained: true
+base_model_path: multimolecule/rnabert
+alphabet: RNA
+features_mode: mean_pooling
+# RNABERT uses absolute positional embeddings capped at 440 tokens
+max_seq_len: 438
+amp_dtype: bf16
