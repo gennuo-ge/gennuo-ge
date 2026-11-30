@@ -48,14 +48,15 @@ class SequenceStats:
 
 
 def canonicalize_rna_sequence(seq: str) -> str:
-    """Normalize sequence to uppercase RNA alphabet (T -> U, strip whitespace).
+    """Normalize sequence to uppercase RNA alphabet (T -> U, X -> N, strip whitespace).
 
-    Note: Model-specific adapters that require DNA alphabet (e.g., Uni-RNA, SpliceBERT)
-    convert `U -> T` inside their own encoder forward pass. Keeping canonical uppercase
-    RNA at the dataset boundary prevents lowercase `<unk>` bugs highlighted by Uni-RNA.
+    Note:
+    - BEACON Isoform (APARENT) pads sequences with 'X'; mapping 'X' -> 'N' ensures uniform
+      unknown-base handling across all tokenizers and one-hot baselines.
+    - Model-specific adapters that require DNA alphabet (e.g., Uni-RNA, SpliceBERT)
+      convert `U -> T` inside their own encoder forward pass.
     """
-    cleaned = str(seq).strip().upper().replace("T", "U")
-    return cleaned
+    return str(seq).strip().upper().replace("T", "U").replace("X", "N")
 
 
 def apply_length_policy(
@@ -87,10 +88,12 @@ def apply_length_policy(
 
 
 def _load_raw_dataframe(path: str | Path, has_header: bool = True) -> pd.DataFrame:
-    """Read CSV, TSV, Parquet, or Pickle into a pandas DataFrame."""
+    """Read CSV, TSV, Parquet, or Pickle (including multi-stream RNALoc-LM pickles) into DataFrame."""
     path_str = str(path)
     header_arg = 0 if has_header else None
     if path_str.endswith(".pkl") or path_str.endswith(".pickle"):
+        import pickle
+
         try:
             import numpy._core  # noqa: F401
         except ImportError:
@@ -99,14 +102,31 @@ def _load_raw_dataframe(path: str | Path, has_header: bool = True) -> pd.DataFra
 
             sys.modules.setdefault("numpy._core", numpy.core)
             sys.modules.setdefault("numpy._core.multiarray", numpy.core.multiarray)
-        obj = pd.read_pickle(path_str)
-        if isinstance(obj, pd.DataFrame):
-            return obj
-        if isinstance(obj, dict):
-            return pd.DataFrame(obj)
-        if isinstance(obj, list):
-            return pd.DataFrame(obj)
-        raise TypeError(f"Unsupported pickled object type in {path_str}: {type(obj)}")
+
+        objs: List[Any] = []
+        with open(path_str, "rb") as f:
+            while True:
+                try:
+                    objs.append(pickle.load(f))
+                except EOFError:
+                    break
+
+        if len(objs) == 1:
+            obj = objs[0]
+            if isinstance(obj, pd.DataFrame):
+                return obj
+            if isinstance(obj, (dict, list)):
+                return pd.DataFrame(obj)
+            raise TypeError(f"Unsupported pickled object type in {path_str}: {type(obj)}")
+
+        # RNALoc-LM format: 3 sequential pickled lists [sequences, metadata_strings, int_labels]
+        if len(objs) >= 3 and isinstance(objs[0], list) and isinstance(objs[2], list):
+            return pd.DataFrame(
+                {"sequence": objs[0], "meta": objs[1], "label": objs[2]}
+            )
+        if len(objs) == 2 and isinstance(objs[0], list) and isinstance(objs[1], list):
+            return pd.DataFrame({"sequence": objs[0], "label": objs[1]})
+        raise ValueError(f"Unsupported multi-object pickle structure ({len(objs)} objects) in {path_str}")
     if path_str.endswith(".parquet"):
         return pd.read_parquet(path_str)
     if path_str.endswith(".tsv") or path_str.endswith(".txt"):

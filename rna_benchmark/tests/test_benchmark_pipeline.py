@@ -25,12 +25,57 @@ def _random_rna(rng: np.random.Generator, length: int) -> str:
 
 
 def test_canonicalize_and_head_tail_truncation():
-    assert canonicalize_rna_sequence("  auCgtn ") == "AUCGUN"
+    assert canonicalize_rna_sequence("  xxauCgtn ") == "NNAUCGUN"
     seq = "A" * 50 + "C" * 100 + "G" * 50  # len 200
     proc, cov = apply_length_policy(seq, max_seq_len=100, trunc_strategy="head_tail")
     assert len(proc) == 100
     assert proc == ("A" * 50 + "G" * 50)
     assert pytest.approx(cov) == 0.5
+
+
+def test_rnaloc_multistream_pickle_and_mirror_rewrite(tmp_path: Path):
+    import pickle
+    from data_prep.download_datasets import _candidate_urls
+    from data_prep.prepare_server_data import prepare_rnaloc_mirna
+
+    rnaloc_dir = tmp_path / "rnaloc_mirna"
+    rnaloc_dir.mkdir(parents=True)
+    seqs = ["AUCGAUCGAUCGAUCGAUCG" + ("A" * i) for i in range(20)]
+    metas = [f"meta_{i}" for i in range(20)]
+    labels = [i % 2 for i in range(20)]
+
+    with open(rnaloc_dir / "miTrain.pkl", "wb") as f:
+        pickle.dump(seqs, f)
+        pickle.dump(metas, f)
+        pickle.dump(labels, f)
+
+    d, stats = read_data(rnaloc_dir / "miTrain.pkl", seq_col="sequence", label_cols=["label"])
+    assert stats.num_samples == 20
+    assert d["label"] == labels
+
+    prepare_rnaloc_mirna(tmp_path, seed=42)
+    assert (tmp_path / "rnaloc_mirna_split" / "train.csv").exists()
+    assert (tmp_path / "rnaloc_mirna_split" / "val.csv").exists()
+
+    # Verify mirror URL priority & rewriting for domestic intranet servers
+    entry = {
+        "url": "https://drive.usercontent.google.com/download?id=abc",
+        "hf_mirror_url": "https://huggingface.co/datasets/jiahaozhang2003/beacon-crispr-on-target/resolve/main/val.csv",
+        "md5": "e8701952c684491059fe9a56ad82d4d9",
+    }
+    urls, md5 = _candidate_urls(
+        entry,
+        prefer_hf_mirror=True,
+        hf_endpoint="https://hf-mirror.com",
+    )
+    assert md5 == "e8701952c684491059fe9a56ad82d4d9"
+    assert urls[0].startswith("https://hf-mirror.com/datasets/jiahaozhang2003/")
+
+    gh_urls, _ = _candidate_urls(
+        {"url": "https://raw.githubusercontent.com/CSUBioGroup/RNALoc-LM/main/data/miTest.pkl"},
+        gh_proxy="https://ghfast.top",
+    )
+    assert gh_urls[0] == "https://ghfast.top/https://raw.githubusercontent.com/CSUBioGroup/RNALoc-LM/main/data/miTest.pkl"
 
 
 def test_beacon_modification_space_separated_and_center_a_filter(tmp_path: Path):

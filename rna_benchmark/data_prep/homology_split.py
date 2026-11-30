@@ -195,9 +195,17 @@ def run_homology_split(
     df = df.copy()
     df["homology_cluster_id"] = cluster_ids
 
+    # Drop raw per-nucleotide numpy-array columns (e.g. mRNABench `cds`, `splice`) before CSV export
+    scalar_cols = [
+        c
+        for c in df.columns
+        if len(df) == 0 or not isinstance(df[c].iloc[0], (np.ndarray, list, dict))
+    ]
+    df_export = df[scalar_cols]
+
     split_meta = {}
     for split_name, indices in splits.items():
-        sub_df = df.iloc[indices].reset_index(drop=True)
+        sub_df = df_export.iloc[indices].reset_index(drop=True)
         out_csv = out_dir / f"{split_name}.csv"
         sub_df.to_csv(out_csv, index=False)
         split_meta[split_name] = {
